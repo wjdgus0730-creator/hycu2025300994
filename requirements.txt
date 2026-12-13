@@ -1,0 +1,3 @@
+# 앱 실행: 최신 Microsoft Edge, Chrome, Firefox 등 파일 선택을 지원하는 브라우저.
+# 외부 패키지 없음. 설치 명령 없음. 더블클릭할 파일: index.html
+# 개발 검증에만 사용: Node.js 18 이상(내장 node:test), Python 3.9 이상(표준 라이브러리).

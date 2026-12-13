@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>진동 가속도 분석 · NOISE LAB</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="vibration.css"><script src="vibration-engine.js" defer></script><script src="vibration-demo.js" defer></script><script src="vibration-ui.js" defer></script>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>NOISE<span class="brand-light">LAB</span><small>소음 · 진동 분석 스튜디오</small></span></a><nav class="mode-tabs" aria-label="분석 도구"><a href="index.html">소음 분석</a><a href="vibration.html" aria-current="page">진동 분석</a></nav><span class="local-status"><i></i> 브라우저 내 분석</span></div></header>
+<main class="shell vibration-shell">
+<section class="intro"><div><p class="eyebrow">RMS 가속도 · 기준값을 명시한 dB 변환</p><h1>진동 가속도 분석</h1><p class="intro-copy">주파수별 RMS 가속도를 진동 레벨로 변환하고, 하나 또는 두 측정점의 데이터를 비교하세요.</p></div></section>
+<section class="file-strip" id="vDropzone" aria-label="진동 CSV 파일 불러오기"><div class="file-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 17h5l3-9 6 17 4-11 3 3h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="file-copy"><div class="file-title"><strong id="vFileName">예제 데이터 준비 중</strong><span id="vDemoBadge" class="badge badge-sample">합성 예제</span></div><p id="vFileStatus" aria-live="polite">주파수별 RMS 가속도 CSV를 선택하세요.</p></div><div class="file-actions"><input type="file" id="vFileInput" accept=".csv,.txt" hidden><button id="vChooseFile" class="button button-primary" type="button">＋ CSV 파일 선택</button><button id="vDemoButton" class="button button-quiet" type="button">예제 보기</button></div></section>
+<p class="privacy-note">파일은 서버로 전송되지 않습니다.</p>
+<div id="vError" class="error-box" role="alert" hidden></div><div id="vWarnings" class="warning-box" hidden></div>
+<div class="v-workspace">
+<aside class="panel v-config"><div class="panel-heading"><h2>입력과 변환 기준</h2><span class="badge">SETUP</span></div><div class="v-config-body">
+<label class="v-field">데이터 종류<select id="vMode"><option value="frequency">주파수별 가속도</option><option value="time">시간파형 가속도</option></select></label>
+<label class="v-field">입력 가속도 단위<select id="vUnit"><option value="m/s²">m/s²</option><option value="mm/s²">mm/s²</option><option value="g">g (1 g = 9.80665 m/s²)</option></select></label>
+<label class="v-field" id="vMeasurementField">주파수별 진폭의 의미<select id="vMeasurement"><option value="rms">RMS (실효값)</option><option value="peak-sine">정현파의 피크값 → RMS 환산</option></select></label>
+<label class="v-field">dB 기준 가속도 a₀<select id="vReference"><option value="1">1 m/s² (예제 기본)</option><option value="0.000001">1 × 10⁻⁶ m/s²</option><option value="0.00001">1 × 10⁻⁵ m/s²</option><option value="custom">직접 입력 (m/s²)</option></select></label>
+<label class="v-field" id="vCustomReferenceField" hidden>기준 가속도 직접 입력 (m/s²)<input id="vCustomReference" type="number" step="any" min="0" value="0.000001" inputmode="decimal"></label>
+<div class="v-formula"><b>Lₐ = 20 log₁₀(a<sub>RMS</sub> / a₀)</b><span>기준값이 달라지면 같은 가속도도 다른 dB가 됩니다. 적용할 공정 규격의 기준값을 확인하세요.</span></div>
+<label class="v-check" id="vRemoveMeanField" hidden><input type="checkbox" id="vRemoveMean"><span>시간파형의 평균(DC)을 빼고 RMS 계산</span></label>
+<p id="vInputAssumptions" class="v-input-assumptions">CSV의 열 이름에서 데이터 종류와 단위를 확인합니다.</p><label class="v-check v-confirm" id="vConfirmField" hidden><input type="checkbox" id="vConfirmed"><span id="vConfirmLabel">파일 값이 선택한 단위의 주파수별 RMS 가속도임을 확인했습니다.</span></label>
+<button id="vAnalyze" class="button button-primary v-analyze" type="button">이 설정으로 분석</button>
+<p class="v-small">명확한 열 이름은 자동으로 분석합니다. 기준값 변경은 즉시 반영됩니다. PSD·ASD·기존 dB 값은 지원하지 않습니다.</p>
+<details class="v-format"><summary>CSV 열 이름 예시</summary><code id="vFormatText">frequency_hz,p1_rms_m_s2,p2_rms_m_s2<br>10,0.012,0.006<br>20,0.018,0.009</code><p>한 측정점만 있으면 P2 열을 생략하세요. 열 이름의 단위와 입력 설정을 맞춰 주세요.</p></details>
+</div></aside>
+<section class="v-results" aria-label="진동 분석 결과">
+<article class="panel v-chart-panel"><div class="chart-heading"><div><p class="eyebrow" id="vChartEyebrow">주파수별 진동 가속도 레벨</p><h2 id="vChartTitle">주파수 응답 비교</h2><p class="section-description" id="vResultSource">분석할 데이터를 준비하세요.</p></div><button id="vExport" class="button button-outline small" disabled type="button">↓ CSV 저장</button></div><div class="v-chart-top"><span id="vYAxis">진동 레벨 · dB</span><div id="vLegend" class="v-legend"></div></div><div id="vChart" class="v-chart"></div><p class="v-chart-foot" id="vChartFoot">가로축: 주파수(Hz), 선형 축 · 세로축: 기준 가속도를 명시한 dB</p><div class="v-cursor-controls" id="vCursorControls"><label for="vFrequency">확인할 주파수</label><input id="vFrequencyRange" type="range" min="0" max="0" value="0" aria-label="확인할 주파수 선택"><select id="vFrequency" aria-label="확인할 주파수"></select></div></article>
+<div class="v-level-grid" id="vLevelGrid"></div>
+<section class="v-frequency-tools" id="vFrequencyDiagnostics" aria-labelledby="vDiagnosticsTitle">
+<div class="v-diagnostics-heading"><h2 id="vDiagnosticsTitle">주파수별 핵심 지점</h2><span>지점을 누르면 그래프 커서가 이동합니다</span></div>
+<div class="v-peak-grid" id="vPeakCards"></div>
+<article class="panel v-difference-panel" id="vDifferencePanel"><div class="v-difference-heading"><div><p class="eyebrow">같은 주파수에서 비교</p><h2 id="vDifferenceTitle">P1 − P2 관측 차이</h2></div><span id="vDifferenceSelected" class="v-difference-selected"></span></div><div class="v-difference-meta"><span id="vDifferenceCount"></span><span><i class="v-sign-positive">＋</i> 앞 채널이 큼 <i class="v-sign-negative">−</i> 뒤 채널이 큼</span></div><div class="v-difference-chart" id="vDifferenceChart"></div><p class="v-difference-foot" id="vDifferenceFoot">가로축: 주파수(Hz), 선형 축 · 세로축: 레벨 차이(dB)</p></article>
+</section>
+<div class="v-zero-note"><span aria-hidden="true">ⓘ</span><p><b>0과 결측값은 다릅니다.</b> RMS 가속도 0은 수학적으로 −∞ dB이며 유한한 그래프 점으로 그리지 않습니다. 빈 셀은 결측값으로 구분합니다.</p></div>
+</section>
+</div>
+<section class="panel v-manual"><div><p class="eyebrow">한 값만 빠르게 확인</p><h2>RMS 가속도 → dB</h2><p>위에 적용된 기준값으로 계산합니다.</p></div><div class="v-manual-fields"><label class="v-field">RMS 가속도<input id="vManualAcceleration" type="number" min="0" step="any" value="0.01" inputmode="decimal"></label><label class="v-field">입력 단위<select id="vManualUnit"><option value="m/s²">m/s²</option><option value="mm/s²">mm/s²</option><option value="g">g</option></select></label><button class="button button-primary" id="vManualCalculate" type="button">변환</button></div><div class="v-manual-result" aria-live="polite"><strong id="vManualLevel">—</strong><span id="vManualUnitLabel">dB</span><small id="vManualNote">기준값 확인 후 변환하세요.</small></div></section>
+
+<footer class="site-footer"><span><b>NOISE LAB</b> 진동 가속도 분석</span><p>기준값을 명시한 변환 · 측정 조건을 확인한 비교</p><span class="footer-local">LOCAL WORKSPACE</span></footer>
+</main><noscript><p class="error-box">이 도구를 사용하려면 JavaScript를 허용해 주세요.</p></noscript>
+</body></html>

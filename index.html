@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>소음·진동 분석 스튜디오 | 소음 분석</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scenario.css">
+  <script src="engine.js" defer></script>
+  <script src="guidance.js" defer></script>
+  <script src="demo-data.js" defer></script>
+  <script src="scenario.js" defer></script>
+  <script src="workbook.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>NOISE<span class="brand-light">LAB</span><small>소음 · 진동 분석</small></span></a>
+    <nav class="mode-tabs" aria-label="분석 화면">
+      <a href="index.html" aria-current="page">소음 분석</a>
+      <a href="vibration.html">진동 분석</a>
+    </nav>
+    <div class="header-right"><button id="helpButton" class="text-button" type="button">사용법</button></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">RND · 옥타브 분석</p><h1>주파수 대역별 소음 분석</h1><p class="intro-copy">RND 파일을 넣으면 구간별 그래프와 대역별 측정값, 소음 저감 방향을 함께 확인할 수 있습니다.</p></div>
+    
+  </section>
+
+  <section class="file-strip" id="dropzone" aria-label="RND 파일 불러오기">
+    <div class="file-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18H7V4Z" stroke="currentColor" stroke-width="1.6"/><path d="M19 4v7h6M11 16h10M11 20h10M11 24h6" stroke="currentColor" stroke-width="1.6"/></svg></div>
+    <div class="file-copy"><div class="file-title"><strong id="fileName">데이터를 준비하고 있습니다</strong><span id="sampleBadge" class="badge badge-sample">합성 예제</span></div><p id="fileStatus" aria-live="polite">RND 파일을 여기에 끌어놓거나 선택하세요.</p></div>
+    <div class="file-actions"><input type="file" id="fileInput" accept=".rnd,.RND,.txt" hidden><button class="button button-primary" id="chooseFile" type="button"><span aria-hidden="true">＋</span> RND 파일 선택</button><button class="button button-quiet" id="demoButton" type="button">예제 보기</button></div>
+  </section>
+  <p class="privacy-note"><span aria-hidden="true">◈</span> 파일은 서버로 전송되지 않습니다. 인터넷 연결 없이 브라우저에서 분석합니다.</p>
+  <div id="errorBox" class="error-box" role="alert" hidden></div>
+
+  <section class="kpi-grid" aria-label="선택 범위 측정 요약">
+    <article class="kpi"><p>통합 등가소음도 <span>Leq</span></p><div><strong id="kpiLeq">—</strong><span id="leqUnit">dB</span></div><small>측정시간과 소음 에너지로 통합</small><i class="kpi-accent"></i></article>
+    <article class="kpi"><p>최대 소음도 <span>Lmax</span></p><div><strong id="kpiMax">—</strong><span id="maxUnit">dB</span></div><small>선택 구간에서 측정된 최대값</small></article>
+    <article class="kpi"><p>누적 측정시간 <span>DURATION</span></p><div><strong id="kpiDuration" class="duration-value">—</strong></div><small>구간 사이의 미측정 시간 제외</small></article>
+    <article class="kpi"><p>분석 구간 <span>SEGMENTS</span></p><div><strong id="kpiCount">—</strong><span>개</span></div><small id="kpiWeighting">가중치 확인 중</small></article>
+  </section>
+
+  <div class="workspace">
+    <aside class="panel segments-panel">
+      <div class="panel-heading"><h2>측정 구간</h2><span class="counter" id="recordCount">0</span></div>
+      <div class="scope-controls"><button id="allScope" class="scope-button active" type="button">전체 분석</button><button id="groupScope" class="scope-button" type="button" disabled>선택 묶음 <span id="selectionCount">0</span></button></div>
+      <div class="selection-tools"><span>구간 선택</span><button id="selectAll" type="button">전체 선택</button><button id="clearSelection" type="button">해제</button></div>
+      <div class="records-list" id="recordsList" aria-label="측정 구간 목록"></div>
+      <div class="sidebar-foot"><span class="tiny-dot"></span><span>행을 누르면 해당 구간 분석<br>체크한 구간은 묶어서 분석</span></div>
+    </aside>
+
+    <section class="analysis-column" aria-label="주파수 및 구간별 분석">
+      <article class="panel spectrum-panel">
+        <div class="chart-heading"><div><p class="eyebrow">옥타브 대역별 등가소음도</p><h2 id="scopeTitle">전체 측정 분석 <span id="scopeBadge" class="badge">ALL</span></h2><p id="scopeDescription" class="section-description">옥타브 대역별 등가소음도</p></div><div class="export-buttons"><button id="exportXlsx" class="button button-primary small" type="button" disabled><span aria-hidden="true">↓</span> 대역별 엑셀 저장</button><button id="exportCsv" class="button button-outline small" type="button" disabled>CSV 저장</button></div></div>
+        <div class="chart-meta"><span id="spectrumUnit">대역 Leq · dB</span><span class="chart-legend"><i></i> 선택 범위의 대역 Leq</span></div>
+        <div id="spectrumChart" class="spectrum-chart" aria-live="polite"></div>
+        <div class="band-selector" id="bandSelector" aria-label="저감 방향을 볼 주파수 대역"></div>
+        <div class="chart-caption"><p id="bandCaution">막대를 누르면 해당 대역의 소음 저감 방향을 볼 수 있습니다.</p><a class="button button-outline small" href="#scenario">대역 저감 시뮬레이션</a></div>
+      </article>
+
+      <article class="panel timeline-panel">
+        <div class="compact-heading"><div><p class="eyebrow">측정 순서로 비교</p><h2>구간별 소음도</h2></div><span id="timelineUnit" class="subtle">Leq · dB</span></div>
+        <div id="timelineChart" class="timeline-chart"></div>
+        <p class="small-note">각 점은 한 측정 구간의 요약값입니다. 연속적인 원시 파형이 아니며, 점을 누르면 구간을 자세히 볼 수 있습니다.</p>
+      </article>
+    </section>
+  </div>
+
+  <section id="scenario"></section>
+
+  <section class="guidance-section" id="guidanceSection" aria-labelledby="guidanceTitle">
+    <div class="guidance-heading"><div><p class="eyebrow">선택한 대역에 따른 실천안</p><h2 id="guidanceTitle"><span id="guidanceFrequency">—</span> 대역의 소음 저감 방향</h2><p id="guidanceSummary">주파수 대역을 선택해 주세요.</p></div><span class="guidance-label">현장 확인을 위한 출발점</span></div>
+    <div id="guidanceCards" class="guidance-grid"></div>
+    <div class="guidance-bottom"><div class="context-note"><h3>가능한 원인</h3><ul id="hypothesisList"></ul></div><div class="context-note"><h3>개선 전후 비교</h3><ul id="verificationList"></ul></div></div>
+    <div id="sourceLinks" class="source-links" aria-label="소음 저감 대책 참고 자료"></div>
+  </section>
+
+  <details class="panel data-details" id="dataDetails"><summary><span>측정값 상세 보기 <small>원본 구간 요약값</small></span><span aria-hidden="true">＋</span></summary><div class="table-scroll"><table><thead><tr><th>구간</th><th>시작시각</th><th>측정시간</th><th>가중치</th><th>Leq</th><th>Lmax</th><th>Lmin</th></tr></thead><tbody id="dataTable"></tbody></table></div><p class="small-note">결측값은 ‘—’로 표시합니다. 백분위 소음도(LN)는 구간 요약값만으로 전체 값으로 합산하지 않습니다.</p></details>
+
+  <details class="help-panel" id="helpPanel"><summary>처음 사용하시나요? 세 단계면 됩니다. <span aria-hidden="true">＋</span></summary><div class="help-grid"><div><b>01</b><h3>측정 파일 넣기</h3><p>측정기에서 저장한 ASCII 형식 RND 파일을 선택하거나 상단 영역에 끌어놓으세요. 지원하지 않는 형식은 안내를 표시합니다.</p></div><div><b>02</b><h3>구간과 대역 확인</h3><p>전체 측정을 한눈에 보고, 왼쪽에서 필요한 구간을 선택하세요. 주파수 그래프에서 관심 대역을 누를 수 있습니다.</p></div><div><b>03</b><h3>개선 방향 검토</h3><p>현장 점검부터 전문 설계까지 단계별 방향을 확인하세요. 대역별 엑셀 파일을 저장하면 구간 요약과 각 대역 시트에서 이어서 검토할 수 있습니다. CSV도 지원합니다.</p></div></div></details>
+  <footer class="site-footer"><span><b>NOISE LAB</b> 소음 분석 스튜디오</span><p>대역 분석 · 구간 비교 · 현장 중심의 개선 방향</p><span class="footer-local">LOCAL WORKSPACE</span></footer>
+</main>
+<noscript><p class="error-box">이 도구를 사용하려면 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
+</body>
+</html>

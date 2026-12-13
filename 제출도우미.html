@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitHub에 올리고 과제 제출하기</title>
+<style>body{margin:0;background:#f2f6f4;color:#142922;font:17px/1.65 system-ui,'Malgun Gothic',sans-serif}main{max-width:700px;margin:32px auto;padding:clamp(18px,5vw,44px);background:white;border-radius:16px}h1{font-size:1.8rem}h2{font-size:1.2rem;margin-top:1.8rem}a{color:#146354}input,button{font:inherit;padding:.55rem .8rem;border-radius:.4rem}input{width:95%;box-sizing:border-box;border:1px solid #427166}button{border:0;background:#155646;color:white;margin-top:10px}label{display:block;font-weight:650}#message{min-height:1.6em}</style></head>
+<body><main><h1>GitHub에 올리고 과제 제출하기</h1>
+<h2>1. 바탕화면에서 결과 확인</h2><p>다운로드한 ZIP을 마우스 오른쪽 버튼으로 눌러 ‘모두 압축 풀기’를 선택하세요. 풀린 폴더에서 <a href="index.html">index.html</a>을 열면 합성 소음 데이터의 분석 화면이 나옵니다. 상단의 <a href="vibration.html">진동 분석</a>을 누르면 가속도 변환기도 열립니다. <strong>docs</strong> 폴더에서 발표 자료도 열어 보세요.</p>
+<h2>2. 공개 저장소 만들기</h2><p>GitHub 계정이 없으면 <a href="https://github.com/signup" target="_blank" rel="noopener">회원가입</a>을 하세요. 로그인한 뒤 <a href="https://github.com/new?name=rnd-octave-lab" target="_blank" rel="noopener">새 저장소 만들기</a>를 여세요. 이름을 <strong>rnd-octave-lab</strong>로 입력하고 <strong>Public</strong>을 선택하세요. README 추가는 끈 상태로 <strong>Create repository</strong>를 누르세요.</p>
+<h2>3. 파일과 폴더 올리기</h2><p>새 저장소의 <strong>uploading an existing file</strong>을 클릭하세요. 파일이 이미 있는 저장소는 <strong>Add file → Upload files</strong>로 들어가세요. 압축을 푼 폴더 <em>안에서</em> 파일과 하위 폴더를 전부 선택해 브라우저에 끌어 놓고 <strong>Commit changes</strong>를 누르세요. 현장에서 측정한 RND 파일은 개인 PC에 보관하세요. 공개 저장소에는 제공된 합성 예제만 올리면 됩니다.</p>
+<p>저장소 첫 화면에서 <strong>README.md</strong>와 <strong>index.html</strong>, 그리고 <strong>docs</strong>와 <strong>sample</strong> 폴더가 보이면 됩니다. 시크릿 창에서 저장소 주소를 열어 발표 자료까지 보이는지 확인하세요.</p>
+<h2>4. LMS에 제출할 파일 저장</h2><p>공개 저장소 첫 화면의 주소를 복사해 아래에 붙여 넣으세요. 내려받은 <strong>저장소주소.txt</strong>를 LMS 과제 제출란에 올리세요. 제출 마감은 2026년 12월 13일(일) 23:59입니다.</p>
+<form id="repo"><label for="url">내 GitHub 저장소 주소</label><input id="url" type="url" required placeholder="https://github.com/내아이디/rnd-octave-lab"><button type="submit">저장소주소.txt 내려받기</button></form><p role="status" id="message"></p>
+<script>
+document.getElementById('repo').addEventListener('submit', event => {
+  event.preventDefault();
+  const message = document.getElementById('message');
+  const text = document.getElementById('url').value.trim();
+  if (!/^https:\/\/github\.com\/[A-Za-z\d-]+\/[A-Za-z\d_.-]+\/?$/.test(text)) {
+    message.textContent = 'github.com 뒤에 본인 계정 이름과 저장소 이름이 있는 주소를 입력하세요.'; return;
+  }
+  const contents = text.replace(/\/$/,'') + '\r\n';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([contents],{type:'text/plain;charset=utf-8'}));
+  link.download = '저장소주소.txt'; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  message.textContent = '다운로드 폴더의 저장소주소.txt를 확인하세요.';
+});
+</script></main></body></html>
